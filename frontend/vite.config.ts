@@ -18,8 +18,9 @@ function precacheServiceWorker(): Plugin {
         .map((name) => `/${name}`)
       const extras = ['/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
       const list = [...files, ...extras]
-      const version = createHash('sha256').update(list.join('|')).digest('hex').slice(0, 12)
       const template = readFileSync(new URL('./sw/service-worker.js', import.meta.url), 'utf8')
+      // The version changes with the files and with the worker itself, so old caches are dropped.
+      const version = createHash('sha256').update(list.join('|')).update(template).digest('hex').slice(0, 12)
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
