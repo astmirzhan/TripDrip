@@ -48,9 +48,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
 
   // App pages: network first, fall back to the cached shell so every route opens offline.
+  // `reload` skips the HTTP cache: a 304 would keep stale response headers (for example frame rules).
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'reload' })
         .then((res) => {
           const copy = res.clone()
           caches.open(APP_CACHE).then((cache) => cache.put('/', copy))
